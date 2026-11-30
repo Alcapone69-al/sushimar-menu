@@ -41,6 +41,7 @@ h1{margin:0;font-size:clamp(24px,6vw,34px);line-height:1.05;font-weight:800;text
 .search{position:relative;margin:16px 0 4px}
 .search input{width:100%;min-height:48px;padding:0 44px 0 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:16px Montserrat,sans-serif}
 .search input::placeholder{color:#7a7480}
+.search input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .search button{position:absolute;right:4px;top:2px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:20px;display:none}
 section{scroll-margin-top:118px;padding-top:22px}
 h2{margin:0 0 4px;font-size:22px;font-weight:800;display:flex;align-items:baseline;gap:10px}
@@ -58,6 +59,23 @@ h2 small{font-size:12px;font-weight:600;color:var(--mute)}
 .add{width:44px;height:36px;border-radius:10px;border:1px solid var(--pink);background:transparent;color:var(--pink2);font-size:20px;font-weight:700;line-height:1}
 .add.has{background:var(--pink);color:#fff}
 .empty{padding:40px 0;text-align:center;color:var(--mute)}
+.tools{display:flex;gap:8px;margin:10px 0 2px;flex-wrap:wrap}
+.tool-btn{min-height:40px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13px;font-weight:700}
+.tool-btn[aria-pressed="true"]{border-color:var(--pink);color:var(--ink);background:#24101a}
+.item{position:relative;transition:background .18s ease}
+.item:focus-within{background:rgba(230,35,126,.035)}
+.fav{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:18px;line-height:1}
+.fav.active{color:var(--pink2);border-color:var(--pink);background:#24101a}
+.right{grid-row:span 2;display:grid;grid-template-columns:auto auto;align-items:center;justify-items:end;gap:7px}
+.right .pr{grid-column:1/-1}
+.right .add{grid-column:2;grid-row:2}
+.right .fav{grid-column:1;grid-row:2}
+.ph-actions{display:flex;gap:8px;align-items:center}
+.clear-cart{border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:10px;padding:8px 10px;font-size:12px}
+.field-hint{font-size:12px;color:var(--mute);margin:5px 0 0}
+.item-meta{font-size:11px;color:var(--mute);margin-top:3px}
+@media(max-width:420px){.wrap{padding-left:13px;padding-right:13px}.logo{width:76px;height:76px}.top{gap:12px}.tag{font-size:12px}.item{gap:4px 9px}.nm{font-size:15px}.pr{font-size:14px}.right{gap:5px}.fav{width:34px;height:34px}.add{width:40px}}
+
 .combo{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#2a0c1c,#151418);border:1px solid #4a1631}
 .combo b{display:block;font-size:17px;margin-bottom:4px}
 footer{padding:36px 0 120px;color:var(--mute);font-size:13px;text-align:center}
@@ -103,6 +121,7 @@ html{scroll-behavior:smooth}
       <a class="pill" href="https://www.instagram.com/__sushimar_fusiongrill__/" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
         Instagram</a>
+      <button class="pill" id="shareMenu" type="button" style="cursor:pointer;color:inherit">↗ Partilhar menu</button>
     </div>
     <p class="addr">📍 Nampula · City Center · 3.º andar</p>
   </div>
@@ -123,7 +142,11 @@ html{scroll-behavior:smooth}
     <input id="q" type="search" placeholder="Procurar prato… ex.: salmão, pizza, café" autocomplete="off" aria-label="Procurar no menu">
     <button id="qx" aria-label="Limpar pesquisa">×</button>
   </div>
-  <div id="list"></div>
+  <div class="tools" aria-label="Filtros do menu">
+    <button class="tool-btn" id="favOnly" type="button" aria-pressed="false">♡ Os meus favoritos</button>
+    <button class="tool-btn" id="resetFilters" type="button">Limpar filtros</button>
+  </div>
+  <div id="list" aria-live="polite"></div>
 </main>
 
 <footer>
@@ -135,13 +158,15 @@ html{scroll-behavior:smooth}
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh">
   <div class="panel">
-    <div class="ph"><h3 id="sh">O meu pedido</h3><button class="x" id="close" aria-label="Fechar">×</button></div>
+    <div class="ph"><h3 id="sh">O meu pedido</h3><div class="ph-actions"><button class="clear-cart" id="clearCart" type="button">Limpar pedido</button><button class="x" id="close" aria-label="Fechar">×</button></div></div>
     <div id="lines"></div>
     <div class="tot"><span>Total</span><span id="tot">0 MT</span></div>
     <label for="tipo">Tipo de pedido</label>
     <select id="tipo"><option>Comer no restaurante</option><option>Take-away (levantar)</option><option>Entrega</option></select>
     <label for="nome">Nome</label>
-    <input id="nome" autocomplete="name" placeholder="O seu nome">
+    <input id="nome" autocomplete="name" placeholder="O seu nome" maxlength="70">
+    <label for="telefone">Contacto telefónico (opcional)</label>
+    <input id="telefone" type="tel" autocomplete="tel" placeholder="Ex.: 87 000 0000" maxlength="25">
     <label for="obs">Mesa / morada / observações</label>
     <input id="obs" placeholder="Ex.: Mesa 4, sem cebolinha">
     <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
@@ -220,26 +245,30 @@ const ALL=[];S.forEach(s=>s.it.forEach((x,i)=>ALL.push({k:s.id+'-'+i,c:x[0],n:x[
 const $=id=>document.getElementById(id);
 const mt=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.')+' MT';
 const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-let g='sushi',q='',cart={};
-try{cart=JSON.parse(localStorage.getItem('sm-cart')||'{}')}catch(e){}
+let g='sushi',q='',cart={},favorites=new Set(),onlyFav=false;
+const validCart=raw=>{const clean={};if(!raw||typeof raw!=='object'||Array.isArray(raw))return clean;for(const [k,v] of Object.entries(raw)){if(ALL.some(a=>a.k===k)&&Number.isSafeInteger(v)&&v>0&&v<=99)clean[k]=v;}return clean;};
+try{cart=validCart(JSON.parse(localStorage.getItem('sm-cart')||'{}'))}catch(e){cart={}}
+try{const f=JSON.parse(localStorage.getItem('sm-favs')||'[]');if(Array.isArray(f))favorites=new Set(f.filter(k=>ALL.some(a=>a.k===k)));}catch(e){}
 const save=()=>{try{localStorage.setItem('sm-cart',JSON.stringify(cart))}catch(e){}};
+const saveFavs=()=>{try{localStorage.setItem('sm-favs',JSON.stringify([...favorites]))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function render(){
   const nq=norm(q.trim());
-  const secs=S.filter(s=>nq||s.g===g);
+  const secs=S.filter(s=>nq||onlyFav||s.g===g);
   let html='';
   for(const s of secs){
-    const its=ALL.filter(a=>a.s===s&&(!nq||norm(a.n+' '+a.d+' '+a.c+' '+s.t).includes(nq)));
+    const its=ALL.filter(a=>a.s===s&&(!nq||norm(a.n+' '+a.d+' '+a.c+' '+s.t).includes(nq))&&(!onlyFav||favorites.has(a.k)));
     if(!its.length)continue;
     html+=`<section id="${s.id}"><h2>${s.t}${s.sm?` <small>${s.sm}</small>`:''}</h2>`+its.map(a=>`
       <div class="item"><span class="code${a.c?'':' dot'}">${a.c}</span>
       <div class="nm">${a.n}</div>
-      <div class="right"><span class="pr">${mt(a.p)}</span><button class="add${cart[a.k]?' has':''}" data-k="${a.k}" aria-label="Adicionar ${a.n}">${cart[a.k]?cart[a.k]:'+'}</button></div>
+      <div class="right"><span class="pr">${mt(a.p)}</span><button class="fav${favorites.has(a.k)?' active':''}" data-fav="${a.k}" type="button" aria-label="${favorites.has(a.k)?'Remover dos':'Adicionar aos'} favoritos" aria-pressed="${favorites.has(a.k)}">${favorites.has(a.k)?'♥':'♡'}</button><button class="add${cart[a.k]?' has':''}" data-k="${a.k}" aria-label="Adicionar ${esc(a.n)}">${cart[a.k]?cart[a.k]:'+'}</button></div>
       ${a.d?`<div class="ds">${a.d}</div>`:''}</div>`).join('')+
       (s.combo&&!nq?`<div class="combo"><b>Combos 🛶</b>Barcos e combinados variados — consulte o nosso atendente sobre os combos disponíveis.</div>`:'')+`</section>`;
   }
   $('list').innerHTML=html||`<p class="empty">Nada encontrado para “${q.replace(/[<>&"]/g,'')}”.</p>`;
-  $('chips').innerHTML=(nq?[]:S.filter(s=>s.g===g)).map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.t}</a>`).join('');
+  $('chips').innerHTML=((nq||onlyFav)?[]:S.filter(s=>s.g===g)).map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.t}</a>`).join('');
   $('qx').style.display=q?'block':'none';
   spy();
 }
@@ -247,6 +276,9 @@ function setG(v){g=v;$('g-sushi').setAttribute('aria-pressed',v==='sushi');$('g-
 $('g-sushi').onclick=()=>setG('sushi');$('g-cozinha').onclick=()=>setG('cozinha');
 $('q').addEventListener('input',e=>{q=e.target.value;render()});
 $('qx').onclick=()=>{q='';$('q').value='';render();$('q').focus()};
+$('favOnly').onclick=()=>{onlyFav=!onlyFav;$('favOnly').setAttribute('aria-pressed',String(onlyFav));render()};
+$('resetFilters').onclick=()=>{q='';$('q').value='';onlyFav=false;$('favOnly').setAttribute('aria-pressed','false');render()};
+$('shareMenu').onclick=async()=>{const data={title:'Sushimar & Fusion Grill — Menu',text:'Consulta o menu do Sushimar & Fusion Grill.',url:location.href};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(location.href);$('shareMenu').textContent='✓ Link copiado';setTimeout(()=>$('shareMenu').textContent='↗ Partilhar menu',2200)}else window.prompt('Copia o link do menu:',location.href)}catch(e){if(e.name!=='AbortError')window.prompt('Copia o link do menu:',location.href)}};
 
 function spy(){
   const secs=[...document.querySelectorAll('section')];let cur=secs[0];
@@ -255,7 +287,11 @@ function spy(){
 }
 addEventListener('scroll',()=>requestAnimationFrame(spy),{passive:true});
 
-$('list').addEventListener('click',e=>{const b=e.target.closest('.add');if(!b)return;cart[b.dataset.k]=(cart[b.dataset.k]||0)+1;save();b.classList.add('has');b.textContent=cart[b.dataset.k];upd()});
+$('list').addEventListener('click',e=>{
+  const f=e.target.closest('[data-fav]');
+  if(f){const k=f.dataset.fav;if(favorites.has(k))favorites.delete(k);else favorites.add(k);saveFavs();render();return;}
+  const b=e.target.closest('.add');if(!b)return;const k=b.dataset.k;cart[k]=Math.min(99,(cart[k]||0)+1);save();b.classList.add('has');b.textContent=cart[k];upd();
+});
 
 function upd(){
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&ALL.find(a=>a.k===k));
@@ -264,17 +300,20 @@ function upd(){
   $('cart').classList.toggle('show',n>0);
   $('lines').innerHTML=ks.map(k=>{const a=ALL.find(x=>x.k===k);return`<div class="ln"><span>${a.c?a.c+' · ':''}${a.n}</span><span class="qty"><button data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${cart[k]}</b><button data-k="${k}" data-d="1" aria-label="Mais">+</button></span><b>${mt(cart[k]*a.p)}</b></div>`}).join('')||'<p class="empty">Ainda não adicionou nada.</p>';
   $('tot').textContent=mt(t);
-  const msg=['Olá Sushimar & Fusion Grill! Gostaria de fazer este pedido:','',...ks.map(k=>{const a=ALL.find(x=>x.k===k);return`${cart[k]}x ${a.c?a.c+' ':''}${a.n} — ${mt(cart[k]*a.p)}`}),'',`Total: ${mt(t)}`,`Tipo: ${$('tipo').value}`,$('nome').value?`Nome: ${$('nome').value}`:'',$('obs').value?`Obs.: ${$('obs').value}`:''].filter((l,i,arr)=>l!==''||arr[i-1]!=='').join('\n');
+  const msg=['Olá Sushimar & Fusion Grill! Gostaria de fazer este pedido:','',...ks.map(k=>{const a=ALL.find(x=>x.k===k);return`${cart[k]}x ${a.c?a.c+' ':''}${a.n} — ${mt(cart[k]*a.p)}`}),'',`Total: ${mt(t)}`,`Tipo: ${$('tipo').value}`,$('nome').value?`Nome: ${$('nome').value}`:'',$('telefone').value?`Contacto: ${$('telefone').value}`:'',$('obs').value?`Obs.: ${$('obs').value}`:''].filter((l,i,arr)=>l!==''||arr[i-1]!=='').join('\n');
   $('send').href='https://wa.me/258878621800?text='+encodeURIComponent(msg);
   if(!n&&$('sheet').classList.contains('open'))close();
 }
 $('lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;cart[k]=Math.max(0,(cart[k]||0)+ +b.dataset.d);if(!cart[k])delete cart[k];save();upd();render()});
-['tipo','nome','obs'].forEach(id=>$(id).addEventListener('input',upd));
-const close=()=>$('sheet').classList.remove('open');
-$('cart').onclick=()=>{$('sheet').classList.add('open');$('close').focus()};
+['tipo','nome','telefone','obs'].forEach(id=>$(id).addEventListener('input',upd));
+let previousFocus=null;
+const close=()=>{$('sheet').classList.remove('open');document.body.style.overflow='';if(previousFocus)previousFocus.focus()};
+$('cart').onclick=()=>{previousFocus=document.activeElement;$('sheet').classList.add('open');document.body.style.overflow='hidden';$('close').focus()};
 $('close').onclick=close;
+$('clearCart').onclick=()=>{cart={};save();upd();render()};
+$('sheet').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const els=[...$('sheet').querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])')];if(!els.length)return;const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
-addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open'))close()});
 render();upd();
 }
 </script>
