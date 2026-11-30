@@ -97,6 +97,41 @@ footer{padding:36px 0 120px;color:var(--mute);font-size:13px;text-align:center}
 .panel input,.panel select{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;font:16px Montserrat,sans-serif}
 .send{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:16px;min-height:52px;border-radius:14px;background:#25d366;color:#06240f;font-weight:800;text-decoration:none}
 .small{font-size:12px;color:var(--mute);margin-top:10px;text-align:center}
+.boatcard{margin:18px 0 4px;padding:18px;border-radius:18px;background:linear-gradient(135deg,#3a0f25 0%,#1a0c13 60%,#151418 100%);border:1px solid #5a1a3b;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.boatcard b{display:block;font-size:19px;line-height:1.2;margin-bottom:4px}
+.boatcard p{margin:0;color:var(--mute);font-size:13px}
+.boatcard button{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--pink);color:#fff;font-weight:800;white-space:nowrap}
+.boatcard svg{grid-column:1/-1;width:100%;height:auto;max-height:110px}
+.bpanel{max-height:94vh}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 10px}
+.sizes button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:800;font-size:15px;line-height:1.1}
+.sizes button small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
+.sizes button[aria-pressed=true]{border-color:var(--pink);background:#24101a}
+.boatfig{position:relative;margin:4px 0 2px}
+.boatfig svg{width:100%;height:auto;display:block}
+.bprog{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px;color:var(--mute);margin:6px 0}
+.bprog b{color:var(--ink);font-size:16px}
+.meter{height:8px;border-radius:9px;background:var(--card);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--pink2));transition:width .25s ease}
+.bacts{display:flex;gap:8px;margin:12px 0 4px;flex-wrap:wrap}
+.bacts button{min-height:40px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700;color:var(--ink)}
+.bgrp{margin-top:14px}
+.bgrp h4{margin:0 0 2px;font-size:15px;display:flex;align-items:center;gap:8px}
+.bgrp h4 i{width:12px;height:12px;border-radius:50%;flex:none}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.brow .bn{font-size:14px;font-weight:700;line-height:1.3}
+.brow .bn small{display:block;font-weight:500;color:var(--mute);font-size:12px}
+.bstep{display:flex;align-items:center;gap:4px}
+.bstep button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:18px}
+.bstep button:disabled{opacity:.35;cursor:default}
+.bstep b{min-width:42px;text-align:center;font-size:13px;white-space:nowrap}
+.bfoot{position:sticky;bottom:-22px;margin:14px -18px -22px;padding:12px 18px 18px;background:#121115;border-top:1px solid var(--line)}
+.bfoot .tot{padding:0 0 10px}
+.badd{width:100%;min-height:52px;border-radius:14px;border:0;background:var(--pink);color:#fff;font-weight:800;font-size:16px}
+.badd:disabled{background:#3a2430;color:#a58a98;cursor:default}
+.bdet{display:block;font-size:12px;color:var(--mute);font-weight:500;margin-top:2px}
+.dot-pc{transition:fill .2s ease}
+@media(prefers-reduced-motion:reduce){.meter i,.dot-pc{transition:none}}
 @media(prefers-reduced-motion:reduce){.cart{transition:none}html{scroll-behavior:auto}}
 html{scroll-behavior:smooth}
 </style>
@@ -171,6 +206,24 @@ html{scroll-behavior:smooth}
     <input id="obs" placeholder="Ex.: Mesa 4, sem cebolinha">
     <a class="send" id="send" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
     <p class="small">O pedido abre no WhatsApp do restaurante, pronto a enviar. A confirmação é feita pela equipa.</p>
+  </div>
+</div>
+
+<div class="sheet" id="boatSheet" role="dialog" aria-modal="true" aria-labelledby="bh">
+  <div class="panel bpanel">
+    <div class="ph"><h3 id="bh">Monte o seu barco</h3><button class="x" id="boatClose" aria-label="Fechar">×</button></div>
+    <p class="note">Escolha o tamanho e as peças. O preço é calculado a partir dos preços do menu.</p>
+    <div class="sizes" id="bSizes" role="group" aria-label="Tamanho do barco"></div>
+    <div class="boatfig" id="bFig"></div>
+    <div class="bprog"><span><b id="bCount">0</b> de <span id="bSize">30</span> peças</span><span id="bLeft"></span></div>
+    <div class="meter"><i id="bMeter"></i></div>
+    <div class="bacts"><button type="button" id="bChef">✨ Sugestão do chef</button><button type="button" id="bReset">Esvaziar barco</button></div>
+    <div id="bList"></div>
+    <div class="bfoot">
+      <div class="tot"><span>Preço do barco</span><span id="bTot">0 MT</span></div>
+      <button class="badd" id="bAdd" type="button" disabled>Adicionar barco ao pedido</button>
+      <p class="small">Preço estimado a partir dos preços unitários do menu. A equipa confirma o pedido.</p>
+    </div>
   </div>
 </div>
 
@@ -267,7 +320,7 @@ function render(){
       ${a.d?`<div class="ds">${a.d}</div>`:''}</div>`).join('')+
       (s.combo&&!nq?`<div class="combo"><b>Combos 🛶</b>Barcos e combinados variados — consulte o nosso atendente sobre os combos disponíveis.</div>`:'')+`</section>`;
   }
-  $('list').innerHTML=html||`<p class="empty">Nada encontrado para “${q.replace(/[<>&"]/g,'')}”.</p>`;
+  $('list').innerHTML=((g==='sushi'&&!nq&&!onlyFav)?boatCardHTML():'')+(html||`<p class="empty">Nada encontrado para “${q.replace(/[<>&"]/g,'')}”.</p>`);
   $('chips').innerHTML=((nq||onlyFav)?[]:S.filter(s=>s.g===g)).map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.t}</a>`).join('');
   $('qx').style.display=q?'block':'none';
   spy();
@@ -295,25 +348,94 @@ $('list').addEventListener('click',e=>{
 
 function upd(){
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&ALL.find(a=>a.k===k));
-  let n=0,t=0;ks.forEach(k=>{const a=ALL.find(x=>x.k===k);n+=cart[k];t+=cart[k]*a.p});
+  let n=0,t=0;ks.forEach(k=>{const a=ALL.find(x=>x.k===k);n+=cart[k];t+=cart[k]*a.p});boats.forEach(b=>{n+=1;t+=b.price});
   $('cartN').textContent=n+(n===1?' item':' itens')+' · Ver pedido';$('cartT').textContent=mt(t);
   $('cart').classList.toggle('show',n>0);
-  $('lines').innerHTML=ks.map(k=>{const a=ALL.find(x=>x.k===k);return`<div class="ln"><span>${a.c?a.c+' · ':''}${a.n}</span><span class="qty"><button data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${cart[k]}</b><button data-k="${k}" data-d="1" aria-label="Mais">+</button></span><b>${mt(cart[k]*a.p)}</b></div>`}).join('')||'<p class="empty">Ainda não adicionou nada.</p>';
+  $('lines').innerHTML=ks.map(k=>{const a=ALL.find(x=>x.k===k);return`<div class="ln"><span>${a.c?a.c+' · ':''}${a.n}</span><span class="qty"><button data-k="${k}" data-d="-1" aria-label="Menos">−</button><b>${cart[k]}</b><button data-k="${k}" data-d="1" aria-label="Mais">+</button></span><b>${mt(cart[k]*a.p)}</b></div>`}).join('')+boats.map(boatLine).join('')||'<p class="empty">Ainda não adicionou nada.</p>';
   $('tot').textContent=mt(t);
-  const msg=['Olá Sushimar & Fusion Grill! Gostaria de fazer este pedido:','',...ks.map(k=>{const a=ALL.find(x=>x.k===k);return`${cart[k]}x ${a.c?a.c+' ':''}${a.n} — ${mt(cart[k]*a.p)}`}),'',`Total: ${mt(t)}`,`Tipo: ${$('tipo').value}`,$('nome').value?`Nome: ${$('nome').value}`:'',$('telefone').value?`Contacto: ${$('telefone').value}`:'',$('obs').value?`Obs.: ${$('obs').value}`:''].filter((l,i,arr)=>l!==''||arr[i-1]!=='').join('\n');
+  const msg=['Olá Sushimar & Fusion Grill! Gostaria de fazer este pedido:','',...ks.map(k=>{const a=ALL.find(x=>x.k===k);return`${cart[k]}x ${a.c?a.c+' ':''}${a.n} — ${mt(cart[k]*a.p)}`}),...boats.flatMap(boatMsg),'',`Total: ${mt(t)}`,`Tipo: ${$('tipo').value}`,mesa?`Mesa: ${mesa}`:'',$('nome').value?`Nome: ${$('nome').value}`:'',$('telefone').value?`Contacto: ${$('telefone').value}`:'',$('obs').value?`Obs.: ${$('obs').value}`:''].filter((l,i,arr)=>l!==''||arr[i-1]!=='').join('\n');
   $('send').href='https://wa.me/258878621800?text='+encodeURIComponent(msg);
   if(!n&&$('sheet').classList.contains('open'))close();
 }
-$('lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;cart[k]=Math.max(0,(cart[k]||0)+ +b.dataset.d);if(!cart[k])delete cart[k];save();upd();render()});
+$('lines').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.boatDel!==undefined){boats.splice(+b.dataset.boatDel,1);saveBoats();upd();return;}const k=b.dataset.k;cart[k]=Math.max(0,(cart[k]||0)+ +b.dataset.d);if(!cart[k])delete cart[k];save();upd();render()});
 ['tipo','nome','telefone','obs'].forEach(id=>$(id).addEventListener('input',upd));
 let previousFocus=null;
 const close=()=>{$('sheet').classList.remove('open');document.body.style.overflow='';if(previousFocus)previousFocus.focus()};
 $('cart').onclick=()=>{previousFocus=document.activeElement;$('sheet').classList.add('open');document.body.style.overflow='hidden';$('close').focus()};
 $('close').onclick=close;
-$('clearCart').onclick=()=>{cart={};save();upd();render()};
+$('clearCart').onclick=()=>{cart={};boats=[];saveBoats();save();upd();render()};
 $('sheet').addEventListener('keydown',e=>{if(e.key!=='Tab')return;const els=[...$('sheet').querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])')];if(!els.length)return;const first=els[0],last=els[els.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('sheet').classList.contains('open'))close()});
+
+/* ---------- Construtor de barcos ---------- */
+const PCS={special:8,rolls:8,nigiris:4,sashimi:3},STEP={special:4,rolls:4,nigiris:2,sashimi:1};
+const COL={rolls:'#ff8a4c',special:'#ff4f9d',nigiris:'#f3e3c8',sashimi:'#e0344b'};
+const GNAME={rolls:'Rolls',special:'Special Rolls',nigiris:'Nigiris & Rosas',sashimi:'Sashimi, Rosas & Tempurá'};
+const GORDER=['rolls','special','nigiris','sashimi'];
+const SIZES=[[20,'Pequeno'],[30,'Médio'],[40,'Grande'],[60,'Festa']];
+const BI=ALL.filter(a=>PCS[a.s.id]&&!(a.s.id==='special'&&a.c==='R1')).map(a=>({...a,g:a.s.id,pp:a.p/PCS[a.s.id],step:STEP[a.s.id]}));
+const BK=Object.fromEntries(BI.map(b=>[b.k,b]));
+let bz=30,bsel={},boats=[];
+try{const r=JSON.parse(localStorage.getItem('sm-boats')||'[]');if(Array.isArray(r))boats=r.filter(b=>b&&SIZES.some(z=>z[0]===b.size)&&b.items&&Object.keys(b.items).every(k=>BK[k]&&Number.isSafeInteger(b.items[k])&&b.items[k]>0)).map(b=>({size:b.size,items:b.items,price:boatPriceOf(b.items)}))}catch(e){boats=[]}
+function saveBoats(){try{localStorage.setItem('sm-boats',JSON.stringify(boats))}catch(e){}}
+function boatPriceOf(items){let t=0;for(const k in items)t+=items[k]*BK[k].pp;return Math.round(t/10)*10}
+function bCount(){let n=0;for(const k in bsel)n+=bsel[k];return n}
+function slotsSVG(size,fill,w=360,h=150){
+  const rows=size<=20?2:size<=40?3:4,cols=Math.ceil(size/rows);
+  const x0=72,x1=300,y0=42,y1=96,dx=(x1-x0)/Math.max(cols-1,1),dy=rows>1?(y1-y0)/(rows-1):0;
+  const r=Math.max(4.2,Math.min(11,dx*.44,(dy||22)*.46));
+  let c='';for(let i=0;i<size;i++){const row=Math.floor(i/cols),col=i%cols;const x=x0+col*dx+(row%2?dx*.25:0),y=y0+row*dy;const f=fill[i];
+    c+=f?`<circle class="dot-pc" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${f}" stroke="#0b0b0d" stroke-width="1.2"/><circle cx="${(x-r*.3).toFixed(1)}" cy="${(y-r*.3).toFixed(1)}" r="${(r*.28).toFixed(1)}" fill="#fff" opacity=".35"/>`
+        :`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="none" stroke="#6b4a2e" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>`}
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Barco de sushi com ${fill.filter(Boolean).length} de ${size} peças">
+  <defs><linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c98a4b"/><stop offset="1" stop-color="#6e3f19"/></linearGradient>
+  <linearGradient id="deck" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2414"/><stop offset="1" stop-color="#24160c"/></linearGradient></defs>
+  <ellipse cx="185" cy="140" rx="160" ry="7" fill="#000" opacity=".45"/>
+  <path d="M22 34 L30 30 L36 104 L26 104 Z" fill="#b9793d"/><rect x="18" y="24" width="20" height="8" rx="2" fill="#d79a5a"/>
+  <path d="M30 104 Q46 136 96 136 L292 136 Q330 134 346 96 L346 60 Q340 100 300 104 Z" fill="url(#hull)"/>
+  <path d="M40 30 L340 30 Q350 30 348 44 L344 96 Q336 106 300 108 L80 108 Q46 108 38 96 Z" fill="url(#deck)" stroke="#c98a4b" stroke-width="3"/>
+  <path d="M60 118 H300 M70 126 H290" stroke="#8a5428" stroke-width="1.5" opacity=".7"/>
+  ${c}</svg>`}
+function fillArr(items,size){const f=[];for(const g of GORDER)for(const b of BI)if(b.g===g&&items[b.k])for(let i=0;i<items[b.k];i++)f.push(COL[g]);while(f.length<size)f.push(null);return f.slice(0,size)}
+function boatCardHTML(){const demo={};demo['rolls-0']=8;demo['nigiris-0']=4;demo['sashimi-0']=3;demo['rolls-8']=4;demo['nigiris-4']=4;demo['sashimi-2']=3;
+  return `<div class="boatcard"><div><b>🛶 Monte o seu barco</b><p>Escolha as peças e quantidades. O preço é calculado na hora.</p></div><button type="button" data-boat-open>Montar barco</button>${slotsSVG(30,fillArr(demo,30))}</div>`}
+function renderBoat(){
+  const n=bCount(),left=bz-n,price=boatPriceOf(bsel);
+  $('bSizes').innerHTML=SIZES.map(([z,l])=>`<button type="button" data-size="${z}" aria-pressed="${z===bz}">${z}<small>${l}</small></button>`).join('');
+  $('bFig').innerHTML=slotsSVG(bz,fillArr(bsel,bz));
+  $('bCount').textContent=n;$('bSize').textContent=bz;
+  $('bLeft').textContent=left>0?`faltam ${left}`:left===0?'barco cheio ✓':`${-left} a mais`;
+  $('bMeter').style.width=Math.min(100,n/bz*100)+'%';
+  $('bList').innerHTML=GORDER.map(g=>`<div class="bgrp"><h4><i style="background:${COL[g]}"></i>${GNAME[g]}</h4>`+BI.filter(b=>b.g===g).map(b=>{const v=bsel[b.k]||0;
+    return `<div class="brow"><div class="bn">${b.c} · ${b.n}<small>${PCS[g]} pç = ${mt(b.p)} · em múltiplos de ${b.step}</small></div><div class="bstep"><button type="button" data-bk="${b.k}" data-bd="-1" aria-label="Menos ${esc(b.n)}" ${v?'':'disabled'}>−</button><b>${v} pç</b><button type="button" data-bk="${b.k}" data-bd="1" aria-label="Mais ${esc(b.n)}" ${left>=b.step?'':'disabled'}>+</button></div></div>`}).join('')+`</div>`).join('');
+  $('bTot').textContent=mt(price);
+  const bAdd=$('bAdd');bAdd.disabled=n!==bz;bAdd.textContent=n===bz?`Adicionar barco ao pedido · ${mt(price)}`:`Complete o barco (${n}/${bz})`;
+}
+function openBoat(){$('boatSheet').classList.add('open');document.body.style.overflow='hidden';renderBoat();$('boatClose').focus()}
+function closeBoat(){$('boatSheet').classList.remove('open');document.body.style.overflow=''}
+function trimTo(z){let n=bCount();for(const b of [...BI].reverse()){while(n>z&&bsel[b.k]){bsel[b.k]-=b.step;n-=b.step;if(bsel[b.k]<=0)delete bsel[b.k]}}}
+$('list').addEventListener('click',e=>{if(e.target.closest('[data-boat-open]'))openBoat()});
+$('boatClose').onclick=closeBoat;
+$('boatSheet').addEventListener('click',e=>{if(e.target.id==='boatSheet'){closeBoat();return}
+  const sz=e.target.closest('[data-size]');if(sz){bz=+sz.dataset.size;trimTo(bz);renderBoat();return}
+  const st=e.target.closest('[data-bk]');if(st){const b=BK[st.dataset.bk],d=+st.dataset.bd*b.step;if(d>0&&bCount()+d>bz)return;bsel[b.k]=Math.max(0,(bsel[b.k]||0)+d);if(!bsel[b.k])delete bsel[b.k];renderBoat()}});
+$('bReset').onclick=()=>{bsel={};renderBoat()};
+$('bChef').onclick=()=>{bsel={};const mix=['rolls-0','nigiris-0','sashimi-0','rolls-8','nigiris-4','rolls-4','sashimi-6','special-1','nigiris-6','sashimi-2'];let i=0,guard=0;
+  while(bCount()<bz&&guard++<500){const b=BK[mix[i++%mix.length]];if(bCount()+b.step<=bz)bsel[b.k]=(bsel[b.k]||0)+b.step}
+  if(bCount()<bz)bsel['sashimi-0']=(bsel['sashimi-0']||0)+(bz-bCount());renderBoat()};
+$('bAdd').onclick=()=>{if(bCount()!==bz)return;boats.push({size:bz,items:{...bsel},price:boatPriceOf(bsel)});saveBoats();bsel={};closeBoat();upd();$('cart').click()};
+function boatDesc(b){return GORDER.flatMap(g=>BI.filter(x=>x.g===g&&b.items[x.k]).map(x=>`${b.items[x.k]} ${x.c} ${x.n}`)).join(', ')}
+function boatLine(b,i){return `<div class="ln"><span>🛶 Barco personalizado · ${b.size} pç<span class="bdet">${esc(boatDesc(b))}</span></span><span class="qty"><button data-boat-del="${i}" aria-label="Remover barco">×</button></span><b>${mt(b.price)}</b></div>`}
+function boatMsg(b){return [`1x Barco personalizado (${b.size} peças) — ${mt(b.price)}`,...GORDER.flatMap(g=>BI.filter(x=>x.g===g&&b.items[x.k]).map(x=>`   • ${b.items[x.k]} pç ${x.c} ${x.n}`))]}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('boatSheet').classList.contains('open'))closeBoat()});
+
+
+/* ---------- Mesa via QR (?mesa=N) ---------- */
+let mesa='';
+try{const m=new URLSearchParams(location.search).get('mesa');if(m&&/^[0-9A-Za-z-]{1,6}$/.test(m))mesa=m}catch(e){}
+if(mesa){$('tipo').value='Comer no restaurante';const lb=document.createElement('p');lb.className='addr';lb.style.cssText='color:#fff;font-weight:700';lb.textContent='🍽️ Está na mesa '+mesa+' — o pedido vai identificado';document.querySelector('header .wrap').appendChild(lb)}
+
 render();upd();
 }
 </script>
